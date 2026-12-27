@@ -1,6 +1,6 @@
 # Pqssword
 
- **Simple password manager in rust
+ Simple CLI password manager in rust
 
  Project to learn interacting with databases and continue my journey with rust. 
 

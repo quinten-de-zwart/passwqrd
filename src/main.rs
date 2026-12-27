@@ -1,15 +1,27 @@
-use crossterm::*;
+use crossterm::event::{self, Event, KeyCode};
+use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
 use dotenvy::*;
 use passwqrd::*;
 use sqlite;
 use std::io::{self, Write};
+use std::process::Command;
 
 fn main() {
-    let connection = sqlite::open("passwords.db").unwrap();
     dotenv().ok();
 
     let password = var("password").expect("err");
-    println!("{}", password);
+    let db_dir = var("db_dir").expect("err");
+    let connection = sqlite::open(&db_dir).unwrap();
+
+    connection
+        .execute(
+            "CREATE TABLE IF NOT EXISTS apps (
+            app TEXT NOT NULL,
+            username TEXT NOT NULL,
+            password TEXT NOT NULL UNIQUE
+        )",
+        )
+        .unwrap();
 
     println!(
         r"
@@ -31,20 +43,26 @@ fn main() {
         (1) Add login
         (2) List logins
         (3) Remove login
-        (4) Generate password"
+        (4) Generate password
+        (5) Lock/Unlock Database
+        (q) Quit
+        "
         );
 
-        let mut option = String::new();
-        io::stdin().read_line(&mut option).unwrap();
+        enable_raw_mode().unwrap();
 
-        // TODO use key events instead of match for option
-        if let event::Event::Key(key) = event::read().unwrap() {
-            if key.code == event::KeyCode::Char('q') {
-                break;
+        let option = loop {
+            if let Event::Key(key) = event::read().unwrap() {
+                match key.code {
+                    KeyCode::Char(c) => break c.to_string(),
+                    _ => continue,
+                }
             }
-        }
+        };
 
-        match option.trim() {
+        disable_raw_mode().unwrap();
+
+        match option.as_str() {
             "1" => {
                 let mut username = String::new();
                 let mut password = String::new();
@@ -95,6 +113,25 @@ fn main() {
                 let password = new_password();
                 println!("Generated password: {}", password);
             }
+
+            "5" => {
+                let output = Command::new("ccrypt")
+                    .arg(&db_dir)
+                    .output()
+                    .expect("Failed to encrypy");
+
+                if output.status.success() {
+                    // println!("Database encrypted");
+                    println!("{}", String::from_utf8_lossy(&output.stdout));
+                } else {
+                    eprintln!(
+                        "Encryption Failed: {}",
+                        String::from_utf8_lossy(&output.stderr)
+                    );
+                }
+            }
+
+            "q" => break,
 
             _ => println!("Invalid option"),
         }
