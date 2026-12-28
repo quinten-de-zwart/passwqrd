@@ -54,8 +54,6 @@ impl Profile {
 }
 
 pub fn new_password() -> String {
-    println!("-------------------");
-
     let len: usize = 15;
     rand::rng()
         .sample_iter(rand::distr::Alphanumeric)

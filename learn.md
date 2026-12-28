@@ -10,3 +10,5 @@ From the random number guesser i remembered that there were differences between 
 
 ## Databases
 I knew the basics of sql and sqlite so i knew kind of where to start. I found a sqlite crate
+
+## Opentui

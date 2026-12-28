@@ -3,8 +3,13 @@ name = "passwqrd"
 version = "0.1.0"
 edition = "2024"
 
+[[bin]]
+name = "tui"
+path = "src/tui/tui.rs"
+
 [dependencies]
 crossterm = "0.29.0"
 dotenvy = "0.15.7"
+opentui = "0.9.19"
 rand = "0.9.0"
 sqlite = "0.37.4"

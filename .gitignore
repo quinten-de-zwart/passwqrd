@@ -2,3 +2,5 @@
 .env
 Cargo.lock
 passwords.db
+vendor/opentui-native/
+.cargo/
